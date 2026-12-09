@@ -12,7 +12,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(_HERE, ".."))
 
 # This app's own data directory - owner.db and nothing else that matters.
-# Gitignored, never backed up off the server.
+# Gitignored; backup.py zips owner.db into data/backups/ every night.
 DATA_DIR = os.environ.get("OWNER_DATA_DIR", os.path.join(REPO_ROOT, "data"))
 os.makedirs(DATA_DIR, exist_ok=True)
 

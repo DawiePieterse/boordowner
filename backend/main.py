@@ -22,8 +22,9 @@ from sqlalchemy import text
 import config
 import tunnel_gate
 import market_reference
+from backup import start_backup_scheduler
 from db import boord_engine, init_owner_db
-from routers import (ai, analogs, analysis, boord_data, dashboard, estimate, historical,
+from routers import (ai, analogs, analysis, backups, boord_data, dashboard, estimate, historical,
                      historical_report, market, risk, version, weather)
 
 app = FastAPI(title="Boord Owner")
@@ -47,7 +48,7 @@ app.add_middleware(
 # analogs before estimate: both live under /api/estimate, and the fixed
 # /analogs path must be matched before any /{estimate_id} route could take it.
 for module in (dashboard, boord_data, analysis, risk, weather,
-               historical, historical_report, analogs, estimate, market, ai, version):
+               historical, historical_report, analogs, estimate, market, ai, backups, version):
     app.include_router(module.router)
 
 
@@ -124,6 +125,8 @@ def on_startup():
     _start_periodic("forecast-snapshot", risk.snapshot_expected_forecast, config.FORECAST_SNAPSHOT_HOURS, 60)
     _start_periodic("brief", ai.write_brief_if_due, config.BRIEF_HOURS, 120)
     _start_periodic("market", market_reference.sync_joburg_litchi_price, config.MARKET_SYNC_HOURS, 90)
+    # 02:00 every night, owner.db zipped when it changed (backup.py).
+    start_backup_scheduler()
 
 
 def _start_periodic(tag: str, fn, hours: float, first_delay_s: int) -> None:

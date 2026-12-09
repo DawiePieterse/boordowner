@@ -77,6 +77,7 @@ There is no CI in this repo. Run the tests yourself before pushing.
   - Never `tailscale funnel`.
   - The installer deletes the port-8010 firewall rule older versions opened.
 - **Estimate is the one screen that writes.** Each save is a version in `owner.db` (`YieldEstimate` with its block lines and pack-out mix), tracked against the picking as the season runs.
+- **Backups** (`backup.py`, `routers/backups.py`, 1.11; Boord Packhouse's backup.py pointed at `owner.db`): at 02:00 every night, when `owner.db` changed since the last archive (hash of a SQLite-API snapshot), it writes `data/backups/owner_backup_*.zip` and keeps the newest 14. The Dashboard's Data backup card has Backup now (always writes one), the list and Download, open like every other endpoint here. Off-site copies go to the folder in **Boord's** `data/backup_copy_to.txt`. The pruner only matches `owner_backup_*.zip`, so the updater's `owner-before-*.db` copies in the same folder are never touched.
 - **AI help is optional** (`ai.py`, `ai_tools.py`, `routers/ai.py`). It is configured by `OWNER_AI_*` in `config.py`.
   - The default provider is Gemini. Anthropic, Groq and any OpenAI-compatible endpoint also work.
   - Calls are capped daily by `OWNER_AI_DAILY_LIMIT`.

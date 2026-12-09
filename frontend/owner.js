@@ -121,6 +121,63 @@ function bindHistoricalDataDownload() {
   });
 }
 
+// The Dashboard's Data backup card (backend/backup.py), as Packhouse's
+// Settings -> Setup has it. Loaded when the card is opened, not with the
+// Dashboard: it is looked at once in a while, not every visit.
+function fmtSize(bytes) {
+  return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(2)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+async function loadBackups() {
+  const rows = document.getElementById("backupRows");
+  let backups;
+  try {
+    backups = await Boord.api("/api/backups");
+  } catch (e) {
+    // Said in the table, not left blank: an empty table reads as "no backups".
+    rows.innerHTML = `<tr><td class="p-2 text-slate-500" colspan="3">Could not load the backups</td></tr>`;
+    return;
+  }
+  rows.innerHTML = backups.map((b) => `
+    <tr class="border-b">
+      <td class="p-2">${Boord.escapeHtml(Boord.fmtDateTime(b.created_at))}</td>
+      <td class="p-2">${fmtSize(b.size_bytes)}</td>
+      <td class="p-2 text-right"><a href="#" class="underline text-xs" data-download="${Boord.escapeHtml(b.filename)}">Download</a></td>
+    </tr>`).join("") || `<tr><td class="p-2 text-slate-500" colspan="3">No backups yet</td></tr>`;
+}
+
+function bindBackups() {
+  const header = document.querySelector('.collapsible-header[data-target="dash-backup-body"]');
+  const btn = document.getElementById("runBackupBtn");
+  if (!header || !btn) return;
+  header.addEventListener("click", () => {
+    if (!document.getElementById("dash-backup-body").classList.contains("hidden")) loadBackups();
+  });
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    try {
+      await Boord.api("/api/backups", { method: "POST", timeoutMs: 60000 });
+      Boord.toast("Backup created");
+      await loadBackups();
+    } catch (e) {
+      Boord.toast(typeof e.detail === "string" && e.detail ? `Backup failed: ${e.detail}` : "Backup failed");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  document.getElementById("backupRows").addEventListener("click", async (ev) => {
+    const a = ev.target.closest("[data-download]");
+    if (!a) return;
+    ev.preventDefault();
+    try {
+      const blob = await Boord.api(`/api/backups/${encodeURIComponent(a.dataset.download)}/download`, { timeoutMs: 60000 });
+      Boord.downloadBlob(blob, a.dataset.download);
+    } catch (e) {
+      Boord.toast("Could not download the backup");
+    }
+  });
+}
+
 function bindTabs() {
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => activateTab(btn.dataset.tab));
@@ -572,6 +629,7 @@ function init() {
   bindCollapsibles();
   bindTabs();
   bindHistoricalDataDownload();
+  bindBackups();  // after bindCollapsibles: reads the state its click just set
   LWAnalysisTab.bind();
   LWWeatherTab.bind();
   LWRiskTab.bind();

@@ -131,6 +131,24 @@
           </table>
         </div>
       </div>
+
+      <!-- owner.db's backups (backend/backup.py): the list loads when opened. -->
+      <div class="bg-white rounded-xl shadow">
+        <button class="collapsible-header w-full flex justify-between items-center p-4 text-left" data-target="dash-backup-body">
+          <span class="font-semibold">Data backup</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </button>
+        <div id="dash-backup-body" class="collapsible-body hidden border-t p-4 space-y-2">
+          <div class="text-xs text-slate-500">Backs up this app's own data: your crop estimates, the weather history and the seasons before Boord (Boord's harvest data is in Boord's own backup). Runs by itself every night at 02:00 when something changed that day, and the last 14 are kept. <b>Backup now</b> always makes one. If Boord copies its backups off this PC, these go to the same folder.</div>
+          <button id="runBackupBtn" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm">Backup now</button>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead><tr class="text-left border-b"><th class="p-2">Created</th><th class="p-2">Size</th><th></th></tr></thead>
+              <tbody id="backupRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- ESTIMATE -->
